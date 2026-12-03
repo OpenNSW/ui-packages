@@ -276,8 +276,11 @@ export const ArrayControl = ({
   // A new row is already in the form while its dialog is open. Closing the
   // dialog without filling anything in drops it, so a row with only optional
   // fields doesn't leave an empty item behind. A row with anything typed stays.
+  // Rows have no id, so "still the row that was added" is the same object: an
+  // edit replaces it, and a host that replaces or reorders the list while the
+  // dialog is open leaves nothing at this position to match.
   const closeDialog = () => {
-    if (open?.isNew && JSON.stringify(items[open.index]) === JSON.stringify(open.initial)) {
+    if (open?.isNew && items[open.index] === open.initial) {
       removeRow(open.index)
       addRef.current?.focus()
     }
