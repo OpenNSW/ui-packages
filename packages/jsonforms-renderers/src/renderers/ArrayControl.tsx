@@ -55,7 +55,7 @@ interface AddItemButtonProps {
   sequences: RefObject<SequenceCounters>
   label: string
   buttonRef: RefObject<HTMLButtonElement | null>
-  onAdded: (index: number) => void
+  onAdded: (index: number, initial: unknown) => void
 }
 
 const AddItemButton = ({
@@ -85,7 +85,7 @@ const AddItemButton = ({
       sequences.current,
     )
     if (addItem) addItem(path, newItem)()
-    onAdded(items.length)
+    onAdded(items.length, newItem)
   }
 
   return (
@@ -151,10 +151,10 @@ export const ArrayControl = ({
   const t = (key: ListMessage, values?: MessageValues) => listText(translate, key, values, i18nPrefix)
 
   // The row waiting for the remove confirmation, the row open in the dialog
-  // (cards only; isNew while it is a row just added), and what the last
-  // removal left for screen readers.
+  // (cards only; isNew while it is a row just added, with `initial` the row
+  // as it was created), and what the last removal left for screen readers.
   const [confirmIndex, setConfirmIndex] = useState<number | null>(null)
-  const [open, setOpen] = useState<{ index: number; isNew: boolean } | null>(null)
+  const [open, setOpen] = useState<{ index: number; isNew: boolean; initial?: unknown } | null>(null)
   const [status, setStatus] = useState('')
   // After a removal, focus moves to the row now at that position (or the one
   // before it, or Add Item), once the row is gone.
@@ -268,9 +268,20 @@ export const ArrayControl = ({
     setConfirmIndex(null)
   }
 
-  const onAdded = (index: number) => {
+  const onAdded = (index: number, initial: unknown) => {
     setStatus('')
-    if (cards) setOpen({ index, isNew: true })
+    if (cards) setOpen({ index, isNew: true, initial })
+  }
+
+  // A new row is already in the form while its dialog is open. Closing the
+  // dialog without filling anything in drops it, so a row with only optional
+  // fields doesn't leave an empty item behind. A row with anything typed stays.
+  const closeDialog = () => {
+    if (open?.isNew && JSON.stringify(items[open.index]) === JSON.stringify(open.initial)) {
+      removeRow(open.index)
+      addRef.current?.focus()
+    }
+    setOpen(null)
   }
 
   const fields = (index: number, rowEnabled: boolean) => (
@@ -469,7 +480,7 @@ export const ArrayControl = ({
       </Flex>
 
       {openIndex !== null && open && (
-        <Dialog.Root open onOpenChange={(isOpen) => !isOpen && setOpen(null)}>
+        <Dialog.Root open onOpenChange={(isOpen) => !isOpen && closeDialog()}>
           <Dialog.Content
             maxWidth="640px"
             // Radix still wires aria-describedby when Description is absent; opt out.
