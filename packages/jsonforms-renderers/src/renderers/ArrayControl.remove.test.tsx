@@ -315,6 +315,33 @@ describe('a list shown as cards', () => {
     expect(rows()[2].bags).toBe(30)
   })
 
+  it('removes nothing on close when the data was replaced and the opened row cannot be confirmed', async () => {
+    const writes: Data[] = []
+    const form = (data: Data) => (
+      <Theme>
+        <JsonForms
+          schema={schema}
+          uischema={control(cards)}
+          data={data}
+          renderers={radixRenderers}
+          onChange={({ data }) => writes.push(data as Data)}
+        />
+      </Theme>
+    )
+    const { rerender } = render(form({ rows: [{}] }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    await waitFor(() => expect(writes.at(-1)?.rows).toHaveLength(2))
+
+    // The host replaces the list; position 1 now holds a different, equal-looking empty row.
+    rerender(form({ rows: [{ bags: 5 }, {}] }))
+    await waitFor(() => expect(writes.at(-1)?.rows[0]).toEqual({ bags: 5 }))
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(writes.at(-1)?.rows).toHaveLength(2)
+  })
+
   it('opens an item read-only, with no way to remove it, in a read-only form', () => {
     renderList(two, control(cards), true)
 
