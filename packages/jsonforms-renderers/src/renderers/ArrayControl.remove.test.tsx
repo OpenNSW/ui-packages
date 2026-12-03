@@ -287,6 +287,34 @@ describe('a list shown as cards', () => {
     await waitFor(() => expect(rows()).toHaveLength(2))
   })
 
+  it('drops a new item the trader closed without filling in, whichever way the dialog closes', async () => {
+    const rows = renderList(two, control(cards))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    await waitFor(() => expect(rows()).toHaveLength(3))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    await waitFor(() => expect(rows()).toHaveLength(2))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    await waitFor(() => expect(rows()).toHaveLength(3))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(rows()).toHaveLength(2))
+  })
+
+  it('keeps a new item the trader filled in when the dialog is dismissed', async () => {
+    const rows = renderList(two, control(cards))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    await waitFor(() => expect(rows()).toHaveLength(3))
+    fireEvent.change(within(screen.getByRole('dialog')).getByLabelText('Bags'), { target: { value: '30' } })
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(rows()).toHaveLength(3)
+    expect(rows()[2].bags).toBe(30)
+  })
+
   it('opens an item read-only, with no way to remove it, in a read-only form', () => {
     renderList(two, control(cards), true)
 
