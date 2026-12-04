@@ -1780,6 +1780,48 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    id: 'array-cards-optional',
+    name: 'Array (cards, all optional)',
+    schema: {
+      type: 'object',
+      properties: {
+        transport: {
+          type: 'array',
+          title: 'Transport Details',
+          items: {
+            type: 'object',
+            properties: {
+              mode: {
+                type: 'string',
+                title: 'Transport Mode',
+                oneOf: [
+                  { const: 'air', title: 'Air transport' },
+                  { const: 'sea', title: 'Maritime transport' },
+                  { const: 'rail', title: 'Rail transport' },
+                ],
+              },
+              name: { type: 'string', title: 'Transport Name' },
+              number: { type: 'string', title: 'Transport Number' },
+            },
+          },
+        },
+      },
+    },
+    uischema: {
+      type: 'Control',
+      scope: '#/properties/transport',
+      options: {
+        display: 'cards',
+        itemLabel: 'Transport',
+        summary: '{mode} · {name}',
+        summaryDetail: '{number}',
+      },
+    } as UISchemaElement,
+    data: {
+      transport: [{ mode: 'rail', name: 'Sri Lanka Railways', number: 'TRAIN-4521' }],
+    },
+  },
+  {
     id: 'categorization-stepper',
     name: 'Categorization (stepper)',
     schema: {
