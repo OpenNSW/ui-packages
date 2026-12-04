@@ -339,7 +339,8 @@ describe('a list shown as cards', () => {
 
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(writes.at(-1)?.rows).toHaveLength(2)
+    // Read the page, not `writes`: JSON Forms debounces onChange, so the last write can still be the one from before the close.
+    expect(screen.getAllByRole('button', { name: /^Open Item/ })).toHaveLength(2)
   })
 
   it('opens an item read-only, with no way to remove it, in a read-only form', () => {
