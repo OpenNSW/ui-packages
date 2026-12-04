@@ -352,7 +352,7 @@ describe('a list shown as cards', () => {
       <Theme>
         <JsonForms
           schema={tagsSchema}
-          uischema={{ type: 'Control', scope: '#/properties/tags', options: { display: 'cards' } } as UISchemaElement}
+          uischema={{ type: 'Control', scope: '#/properties/tags', options: { display: 'cards' } }}
           data={{ tags: ['a'] }}
           renderers={radixRenderers}
         />
