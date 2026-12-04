@@ -254,6 +254,36 @@ describe('SelectControl plain dropdown clear', () => {
   })
 })
 
+describe('SelectControl plain dropdown list', () => {
+  const plainUischema = {
+    type: 'VerticalLayout',
+    elements: [{ type: 'Control', scope: '#/properties/country' }],
+  } as UISchemaElement
+
+  // Radix Themes caps the list at the viewport's available height only for a list placed beside
+  // the trigger (popper), which Radix marks with data-side. An item-aligned list has no cap.
+  it('opens beside the trigger, where its height is capped to the viewport', async () => {
+    renderForm(plainUischema, { country: 'India' })
+
+    fireEvent.click(screen.getByRole('combobox'))
+
+    const list = await screen.findByRole('listbox')
+    expect(list.getAttribute('data-side')).toBe('bottom')
+    expect(list.closest('[data-radix-popper-content-wrapper]')).not.toBeNull()
+  })
+
+  it('still selects an option', async () => {
+    const { writes } = renderForm(plainUischema, {})
+
+    fireEvent.click(screen.getByRole('combobox'))
+    fireEvent.click(await screen.findByRole('option', { name: 'Maldives' }))
+
+    await waitFor(() => {
+      expect(writes[writes.length - 1]?.country).toBe('Maldives')
+    })
+  })
+})
+
 describe('SelectControl object-shaped field', () => {
   const objectSchema = {
     type: 'object',
