@@ -343,6 +343,32 @@ describe('a list shown as cards', () => {
     expect(screen.getAllByRole('button', { name: /^Open Item/ })).toHaveLength(2)
   })
 
+  it('keeps a new scalar item edited back to its default when the dialog closes', async () => {
+    const tagsSchema: JsonSchema = {
+      type: 'object',
+      properties: { tags: { type: 'array', title: 'Tags', items: { type: 'string', default: 'draft' } } },
+    }
+    render(
+      <Theme>
+        <JsonForms
+          schema={tagsSchema}
+          uischema={{ type: 'Control', scope: '#/properties/tags', options: { display: 'cards' } } as UISchemaElement}
+          data={{ tags: ['a'] }}
+          renderers={radixRenderers}
+        />
+      </Theme>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    const input = await within(await screen.findByRole('dialog')).findByRole('textbox')
+    fireEvent.change(input, { target: { value: 'done' } })
+    fireEvent.change(input, { target: { value: 'draft' } })
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.getAllByRole('button', { name: /^Open Item/ })).toHaveLength(2)
+  })
+
   it('opens an item read-only, with no way to remove it, in a read-only form', () => {
     renderList(two, control(cards), true)
 
