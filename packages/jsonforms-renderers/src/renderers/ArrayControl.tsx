@@ -278,11 +278,16 @@ export const ArrayControl = ({
   // fields doesn't leave an empty item behind. A row with anything typed stays.
   // Rows have no id, so "still the row that was added" is the same object: an
   // edit replaces it, and a host that replaces or reorders the list while the
-  // dialog is open leaves nothing at this position to match.
+  // dialog is open leaves nothing at this position to match. A row that is a
+  // plain value (a string, a number) has no identity to compare, so editing it
+  // back to its default would look untouched: those rows stay.
   const closeDialog = () => {
-    if (open?.isNew && items[open.index] === open.initial) {
-      removeRow(open.index)
-      addRef.current?.focus()
+    if (open?.isNew) {
+      const { index, initial } = open
+      if (typeof initial === 'object' && initial !== null && items[index] === initial) {
+        removeRow(index)
+        addRef.current?.focus()
+      }
     }
     setOpen(null)
   }
