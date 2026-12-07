@@ -5,12 +5,8 @@ import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-libr
 import { JsonForms } from '@jsonforms/react'
 import { defaultErrorTranslator, type ErrorTranslator, type JsonSchema, type Translator } from '@jsonforms/core'
 import { Theme } from '@radix-ui/themes'
-import {
-  SearchServiceProvider,
-  type SearchOption,
-  type SearchService,
-  type SearchServiceRegistry,
-} from '../contexts/SearchServiceContext'
+import { SearchServiceProvider } from '../contexts/SearchServiceContext'
+import type { SearchOption, SearchService, SearchServiceRegistry } from '../contexts/searchServices'
 import { radixRenderers } from '../renderers'
 import { schemaErrorMessage } from '../utils/schemaErrorMessage'
 import { SEARCH_MESSAGES } from '../utils/messages'

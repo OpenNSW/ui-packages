@@ -1,6 +1,6 @@
 import type { JsonSchema, Translator } from '@jsonforms/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchServices, type SearchOption, type SearchServiceRegistry } from '../contexts/SearchServiceContext'
+import { useSearchServices, type SearchOption, type SearchServiceRegistry } from '../contexts/searchServices'
 import { searchText } from '../utils/messages'
 import { presentOption } from '../utils/search'
 import { findSearchFields, type SearchField } from '../utils/searchFields'

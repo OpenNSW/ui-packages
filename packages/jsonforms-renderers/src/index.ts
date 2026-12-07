@@ -2,6 +2,13 @@ import './index.css'
 
 export * from './contexts/UploadContext'
 export * from './contexts/SearchServiceContext'
+export {
+  useSearchService,
+  type SearchOption,
+  type SearchResult,
+  type SearchService,
+  type SearchServiceRegistry,
+} from './contexts/searchServices'
 export * from './contexts/FormStepsContext'
 export type { ContentsLink, FormStepState, FormStepsContextValue } from './contexts/formSteps'
 export { isStepperUiSchema } from './utils/steps'

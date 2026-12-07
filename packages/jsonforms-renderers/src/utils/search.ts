@@ -1,5 +1,5 @@
 import { Resolve } from '@jsonforms/core'
-import type { SearchOption } from '../contexts/SearchServiceContext'
+import type { SearchOption } from '../contexts/searchServices'
 import { renderTemplate } from './template'
 
 export type SearchSelectMode = 'small-list' | 'large-searchable-list' | 'large-paginated-list'
