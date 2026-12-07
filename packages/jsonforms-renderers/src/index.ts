@@ -18,6 +18,7 @@ export {
 } from './utils/messages'
 export {
   useSearchErrors,
+  type SearchErrorReason,
   type SearchErrors,
   type SearchValueError,
   type UseSearchErrorsOptions,

@@ -60,10 +60,11 @@ export const UPLOAD_MESSAGES = {
 
 /**
  * The wording of the errors `useSearchErrors` reports on an `x-search` field,
- * looked up as `search.<key>`.
+ * looked up as `search.<key>`. A multi-select's unknown value gets `notFoundMulti`.
  */
 export const SEARCH_MESSAGES = {
   notFound: 'Choose one of the options in the list.',
+  notFoundMulti: 'Choose only options in the list.',
   lookupFailed: "This value couldn't be checked. Check your connection and try again.",
 } as const
 

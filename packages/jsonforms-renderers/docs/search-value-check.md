@@ -68,6 +68,6 @@ Each error is shaped like an AJV error:
 
 ### Wording
 
-The message comes from `SEARCH_MESSAGES`, looked up through the `translate` option as `search.notFound` and `search.lookupFailed`. Pass the form's JSON Forms translator to word it in the form's language.
+The message comes from `SEARCH_MESSAGES`, looked up through the `translate` option as `search.notFound`, `search.notFoundMulti` (a multi-select's unknown value: "Choose only options in the list.") and `search.lookupFailed`. Pass the form's JSON Forms translator to word it in the form's language.
 
 `schemaPath` ends in the `x-search` keyword, so a form's `x-error-message` on the node that carries `x-search` replaces the message, for both reasons, in an app that applies [`schemaErrorMessage`](error-messages.md#for-apps). On a multi-select, that node is the array's `items`.

@@ -123,8 +123,18 @@ describe('useSearchErrors', () => {
     expect(result.current.errors[0]).toMatchObject({
       instancePath: '/countries',
       schemaPath: '#/properties/countries/items/x-search',
+      params: { reason: 'notFound' },
+      message: SEARCH_MESSAGES.notFoundMulti,
       data: [{ value: 'LK' }, { value: 'XX' }, { value: 'IN' }],
     })
+  })
+
+  it('keeps the lookupFailed message on a multi-select', async () => {
+    const service = countries()
+    service.resolve.mockRejectedValue(new Error('offline'))
+    const schema = schemaOf({ countries: { type: 'array', items: field('string') } })
+    const { result } = setup({ countries: service }, schema, { countries: ['LK'] })
+    await waitFor(() => expect(result.current.errors[0]?.message).toBe(SEARCH_MESSAGES.lookupFailed))
   })
 
   it('reports each array row at its own path', async () => {

@@ -1,7 +1,7 @@
 import type { JsonSchema, Translator } from '@jsonforms/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchServices, type SearchOption, type SearchServiceRegistry } from '../contexts/SearchServiceContext'
-import { searchText, type SearchMessage } from '../utils/messages'
+import { searchText } from '../utils/messages'
 import { presentOption } from '../utils/search'
 import { findSearchFields, type SearchField } from '../utils/searchFields'
 
@@ -20,11 +20,13 @@ export interface SearchValueError {
    * stored label isn't the option's name. `lookupFailed`: `resolve` threw, so
    * the value couldn't be checked.
    */
-  params: { reason: SearchMessage }
+  params: { reason: SearchErrorReason }
   message: string
   parentSchema: JsonSchema
   data: unknown
 }
+
+export type SearchErrorReason = 'notFound' | 'lookupFailed'
 
 export interface SearchErrors {
   errors: SearchValueError[]
@@ -33,7 +35,7 @@ export interface SearchErrors {
 }
 
 export interface UseSearchErrorsOptions {
-  /** The form's JSON Forms translator, to word the errors (`search.notFound`, `search.lookupFailed`). */
+  /** The form's JSON Forms translator, to word the errors (`search.notFound`, `search.notFoundMulti`, `search.lookupFailed`). */
   translate?: Translator
 }
 
@@ -49,8 +51,11 @@ const NO_RESULTS: ReadonlyMap<string, Lookup> = new Map()
 
 const lookupKey = (field: SearchField, value: string) => JSON.stringify([field.service, value, field.params ?? null])
 
-function reasonFor(field: SearchField, results: ReadonlyMap<string, Lookup>): SearchMessage | 'pending' | undefined {
-  let reason: SearchMessage | undefined
+function reasonFor(
+  field: SearchField,
+  results: ReadonlyMap<string, Lookup>,
+): SearchErrorReason | 'pending' | undefined {
+  let reason: SearchErrorReason | undefined
   let pending = false
   for (const { value, label } of field.values) {
     const result = results.get(lookupKey(field, value))
@@ -149,14 +154,15 @@ export function useSearchErrors(
       const reason = reasonFor(field, results)
       if (reason === 'pending') pending = true
       else if (reason) {
+        const multi = field.schema.type === 'array'
         errors.push({
           instancePath: field.instancePath,
           schemaPath: field.schemaPath,
           keyword: 'x-search',
           params: { reason },
-          message: searchText(translate, reason),
+          message: searchText(translate, reason === 'notFound' && multi ? 'notFoundMulti' : reason),
           parentSchema: field.schema,
-          data: field.schema.type === 'array' ? field.values : field.values[0],
+          data: multi ? field.values : field.values[0],
         })
       }
     }
