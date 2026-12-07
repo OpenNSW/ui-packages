@@ -20,6 +20,7 @@ export interface SearchService {
     params?: Record<string, unknown>
   }): Promise<SearchResult>
   // `resolve` is optional — turns a single stored id to its display name for the selected option; if not provided, the control will use the raw id as the display name
+  // `params` is the same object `search` receives, `dependsOn` values included: return undefined for a value outside that scope, so useSearchErrors reports it
   resolve?(value: string, params?: Record<string, unknown>): Promise<SearchOption | undefined>
 }
 
@@ -36,6 +37,11 @@ export function SearchServiceProvider({
 }) {
   const value = useMemo(() => services, [services]) // memoized by reference — pass a stable object (module-scope const or useMemo) to avoid re-rendering all controls on every render
   return <SearchServiceContext.Provider value={value}>{children}</SearchServiceContext.Provider>
+}
+
+/** Every registered service, or null outside a SearchServiceProvider. */
+export function useSearchServices(): SearchServiceRegistry | null {
+  return useContext(SearchServiceContext)
 }
 
 export function useSearchService(name: string | undefined): SearchService | null {

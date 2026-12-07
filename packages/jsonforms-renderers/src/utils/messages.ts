@@ -58,8 +58,18 @@ export const UPLOAD_MESSAGES = {
   uploaded: 'Uploaded',
 } as const
 
+/**
+ * The wording of the errors `useSearchErrors` reports on an `x-search` field,
+ * looked up as `search.<key>`.
+ */
+export const SEARCH_MESSAGES = {
+  notFound: 'Choose one of the options in the list.',
+  lookupFailed: "This value couldn't be checked. Check your connection and try again.",
+} as const
+
 export type ListMessage = keyof typeof LIST_MESSAGES
 export type UploadMessage = keyof typeof UPLOAD_MESSAGES
+export type SearchMessage = keyof typeof SEARCH_MESSAGES
 
 /**
  * The list control's wording. A control-specific key (`<prefix>.list.<key>`,
@@ -83,3 +93,6 @@ export const listText = (
 
 export const uploadText = (translate: Translator | undefined, key: UploadMessage, values?: MessageValues) =>
   formatMessage(translate, `upload.${key}`, UPLOAD_MESSAGES[key], values)
+
+export const searchText = (translate: Translator | undefined, key: SearchMessage) =>
+  formatMessage(translate, `search.${key}`, SEARCH_MESSAGES[key])

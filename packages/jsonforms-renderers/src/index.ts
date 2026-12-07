@@ -8,5 +8,18 @@ export { isStepperUiSchema } from './utils/steps'
 export { withRelativeDates } from './utils/ajvDates'
 export { schemaErrorMessage } from './utils/schemaErrorMessage'
 export { STEPPER_MESSAGES, type StepperMessage } from './utils/stepperText'
-export { LIST_MESSAGES, UPLOAD_MESSAGES, type ListMessage, type UploadMessage } from './utils/messages'
+export {
+  LIST_MESSAGES,
+  SEARCH_MESSAGES,
+  UPLOAD_MESSAGES,
+  type ListMessage,
+  type SearchMessage,
+  type UploadMessage,
+} from './utils/messages'
+export {
+  useSearchErrors,
+  type SearchErrors,
+  type SearchValueError,
+  type UseSearchErrorsOptions,
+} from './hooks/useSearchErrors'
 export * from './renderers'
