@@ -31,14 +31,14 @@ A field is checked by calling its service's `resolve(value, params)`, with the `
 | Object mode: no label                                                              | Only the value is checked     |
 | A value whose lookup hasn't answered yet                                           | `pending: true`, no error yet |
 | A value whose `resolve` throws or rejects                                          | `lookupFailed`                |
-| No value                                                                           | Not checked                   |
+| No value, or an empty one such as `{ "value": "" }`                                | Not checked                   |
 | A service that isn't registered, or has no `resolve`                               | Not checked                   |
 
 The label must match exactly, case included: the control stores the option's name when it's picked, so any other label didn't come from a pick.
 
 A multi-select gets one error, at the array, if any of its items fails. Each row of an array gets its own error, at its own path.
 
-Fields are found through `properties` and array `items`, and through `then`, `else`, `allOf`, `anyOf` and `oneOf`. A `$ref` isn't followed.
+Fields are found through `properties` and array `items`, and through `oneOf`, `allOf`, `anyOf`, `then` and `else`, searched in that order as JSON Forms does, so a field declared in more than one is checked with the declaration its control renders. A `$ref` isn't followed.
 
 ## `resolve` and `dependsOn`
 

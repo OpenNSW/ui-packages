@@ -87,6 +87,37 @@ describe('useSearchErrors', () => {
     await waitFor(() => expect(result.current.errors.map((e) => e.params.reason)).toEqual(['notFound']))
   })
 
+  it('looks a value up again when its dependsOn parent changes', async () => {
+    const service = countries()
+    service.resolve.mockImplementation((value: string, params?: Record<string, unknown>) =>
+      Promise.resolve(params?.parent === 'europe' ? undefined : COUNTRIES.find((c) => c.id === value)),
+    )
+    const schema = schemaOf({ region: { type: 'string' }, country: field('string', { dependsOn: 'region' }) })
+    const { result, rerender } = setup({ countries: service }, schema, { region: 'asia', country: 'LK' })
+    await waitFor(() => expect(result.current.pending).toBe(false))
+    expect(result.current.errors).toEqual([])
+
+    rerender({ data: { region: 'europe', country: 'LK' } })
+    await waitFor(() => expect(result.current.errors.map((e) => e.params.reason)).toEqual(['notFound']))
+    expect(service.resolve).toHaveBeenLastCalledWith('LK', { parent: 'europe' })
+  })
+
+  it('stays pending for an unanswered value while another value of the field is already an error', async () => {
+    let answerLK: (option: SearchOption | undefined) => void = () => {}
+    const service = countries()
+    service.resolve.mockImplementation((value: string) =>
+      value === 'LK' ? new Promise((resolve) => (answerLK = resolve)) : Promise.resolve(undefined),
+    )
+    const schema = schemaOf({ countries: { type: 'array', items: field('string') } })
+    const { result } = setup({ countries: service }, schema, { countries: ['XX', 'LK'] })
+    await waitFor(() => expect(result.current.errors).toHaveLength(1))
+    expect(result.current.pending).toBe(true)
+
+    act(() => answerLK(COUNTRIES[0]))
+    await waitFor(() => expect(result.current.pending).toBe(false))
+    expect(result.current.errors.map((e) => e.params.reason)).toEqual(['notFound'])
+  })
+
   describe('object mode', () => {
     const schema = schemaOf({ country: field('object', { displayTemplate: '{id} - {name}' }) })
 
@@ -173,6 +204,50 @@ describe('useSearchErrors', () => {
       await waitFor(() => expect(result.current.errors).toEqual([]))
       expect(service.resolve).toHaveBeenCalledTimes(2)
     })
+  })
+
+  it('does not retry a failed lookup when only the schema object is new', async () => {
+    const service = countries()
+    service.resolve.mockRejectedValue(new Error('offline'))
+    const data = { country: 'LK' }
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <SearchServiceProvider services={{ countries: service }}>{children}</SearchServiceProvider>
+    )
+    // A host that builds its schema while rendering hands the hook a new object every time.
+    const { result } = renderHook(() => useSearchErrors(schemaOf({ country: field('string') }), data), { wrapper })
+    await waitFor(() => expect(result.current.errors).toHaveLength(1))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(service.resolve).toHaveBeenCalledTimes(1)
+  })
+
+  it('drops an answer from an earlier time the same registry was in use', async () => {
+    let answerFirst: (option: SearchOption | undefined) => void = () => {}
+    const first = countries()
+    first.resolve.mockImplementationOnce(() => new Promise((resolve) => (answerFirst = resolve)))
+    const registryA = { countries: first }
+    const registryB = { countries: countries() }
+    const schema = schemaOf({ country: field('string') })
+    const seen: { current?: ReturnType<typeof useSearchErrors> } = {}
+    function Probe() {
+      seen.current = useSearchErrors(schema, { country: 'LK' })
+      return null
+    }
+    const view = (services: SearchServiceRegistry) => (
+      <SearchServiceProvider services={services}>
+        <Probe />
+      </SearchServiceProvider>
+    )
+    const { rerender } = render(view(registryA))
+    rerender(view(registryB))
+    rerender(view(registryA))
+    // The lookup made the second time A is in use answers first: LK is valid.
+    await waitFor(() => expect(seen.current?.pending).toBe(false))
+    expect(seen.current?.errors).toEqual([])
+    // The first one answers late, and says otherwise. It's dropped.
+    act(() => answerFirst(undefined))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+    expect(seen.current?.errors).toEqual([])
+    expect(first.resolve).toHaveBeenCalledTimes(2)
   })
 
   it('does not check a field whose service is not registered or has no resolve', () => {

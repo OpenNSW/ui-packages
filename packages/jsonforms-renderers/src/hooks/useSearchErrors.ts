@@ -51,22 +51,28 @@ const NO_RESULTS: ReadonlyMap<string, Lookup> = new Map()
 
 const lookupKey = (field: SearchField, value: string) => JSON.stringify([field.service, value, field.params ?? null])
 
-function reasonFor(
+/**
+ * What the answers so far say about a field: why it's invalid, if it is, and
+ * whether any of its values is still unanswered. The two are independent: a
+ * multi-select can hold one unknown value and one still being looked up.
+ */
+function checkField(
   field: SearchField,
   results: ReadonlyMap<string, Lookup>,
-): SearchErrorReason | 'pending' | undefined {
-  let reason: SearchErrorReason | undefined
+): { reason?: SearchErrorReason; pending: boolean } {
+  let notFound = false
+  let failed = false
   let pending = false
   for (const { value, label } of field.values) {
     const result = results.get(lookupKey(field, value))
     if (!result) pending = true
-    else if (result.status === 'missing') return 'notFound'
-    else if (result.status === 'failed') reason = 'lookupFailed'
+    else if (result.status === 'missing') notFound = true
+    else if (result.status === 'failed') failed = true
     else if (field.objectMode && label && field.displayTemplate) {
-      if (label !== presentOption(result.option, field.displayTemplate).name) return 'notFound'
+      if (label !== presentOption(result.option, field.displayTemplate).name) notFound = true
     }
   }
-  return reason ?? (pending ? 'pending' : undefined)
+  return { reason: notFound ? 'notFound' : failed ? 'lookupFailed' : undefined, pending }
 }
 
 /**
@@ -101,9 +107,10 @@ export function useSearchErrors(
   const results = answers.services === services ? answers.results : NO_RESULTS
   // Lookups started and not yet answered, so a value isn't looked up twice at once.
   const inFlight = useRef(new Set<string>())
-  // The `fields` each value was last looked up for. A failed lookup is tried
-  // again only once `data` has changed since, not each time an answer lands.
-  const triedFor = useRef(new Map<string, SearchField[]>())
+  // The `data` each value was last looked up for. A failed lookup is tried
+  // again only once `data` has changed since: not each time an answer lands,
+  // and not each time the host passes a new but identical schema.
+  const triedFor = useRef(new Map<string, unknown>())
   const current = useRef(services)
 
   useEffect(() => {
@@ -122,8 +129,8 @@ export function useSearchErrors(
         const known = results.get(key)
         if (known && known.status !== 'failed') continue
         // A failed lookup is tried again after a change; its error stays shown until the new answer.
-        if (known && triedFor.current.get(key) === fields) continue
-        triedFor.current.set(key, fields)
+        if (known && triedFor.current.get(key) === data) continue
+        triedFor.current.set(key, data)
         const pending = inFlight.current
         pending.add(key)
         void Promise.resolve()
@@ -134,8 +141,9 @@ export function useSearchErrors(
           )
           .then((result) => {
             pending.delete(key)
-            // An answer from a registry that has since been replaced is dropped.
-            if (current.current !== services) return
+            // An answer from a registry that has since been replaced is dropped, and so is
+            // one from an earlier time this same registry was in use: each replaces the set.
+            if (current.current !== services || inFlight.current !== pending) return
             setAnswers((prev) => {
               const next = new Map(prev.services === services ? prev.results : NO_RESULTS)
               next.set(key, result)
@@ -144,16 +152,16 @@ export function useSearchErrors(
           })
       }
     }
-  }, [fields, services, results])
+  }, [fields, services, results, data])
 
   return useMemo(() => {
     const errors: SearchValueError[] = []
     let pending = false
     for (const field of fields) {
       if (!services?.[field.service]?.resolve) continue
-      const reason = reasonFor(field, results)
-      if (reason === 'pending') pending = true
-      else if (reason) {
+      const { reason, pending: unanswered } = checkField(field, results)
+      if (unanswered) pending = true
+      if (reason) {
         const multi = field.schema.type === 'array'
         errors.push({
           instancePath: field.instancePath,

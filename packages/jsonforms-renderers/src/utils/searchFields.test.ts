@@ -124,7 +124,69 @@ describe('findSearchFields', () => {
       'x-search': { service: 'districts', displayTemplate: '{name}', dependsOn: 'province' },
     }
     const [field] = findSearchFields(schemaOf({ province: { type: 'string' }, district }), { district: 'CMB' })
-    expect(field.params).toBeUndefined()
+    expect(field.params).toEqual({})
+  })
+
+  it('drops a fixed param that an unset dependsOn parent shares its name with, as the control does', () => {
+    const district = {
+      type: 'string',
+      'x-search': {
+        service: 'districts',
+        displayTemplate: '{name}',
+        params: { parent: 'WP', kind: 'admin' },
+        dependsOn: 'province',
+      },
+    }
+    const schema = schemaOf({ province: { type: 'string' }, district })
+    expect(findSearchFields(schema, { district: 'CMB' })[0].params).toEqual({ kind: 'admin' })
+    const set = findSearchFields(schema, { province: 'SP', district: 'GAL' }).find((f) => f.path === 'district')
+    expect(set?.params).toEqual({ parent: 'SP', kind: 'admin' })
+  })
+
+  it('leaves out empty object-mode values, as the control treats them as no selection', () => {
+    const schema = schemaOf({
+      country: { ...country, type: 'object' },
+      transit: { type: 'array', items: { ...country, type: 'object' } },
+    })
+    const data = {
+      country: { value: '', label: '' },
+      transit: [
+        { value: '', label: '' },
+        { value: 'IN', label: 'India' },
+      ],
+    }
+    const fields = findSearchFields(schema, data)
+    expect(fields.map((f) => [f.path, f.values])).toEqual([['transit', [{ value: 'IN', label: 'India' }]]])
+  })
+
+  it('reads the declaration JSON Forms renders when a property has x-search in more than one combinator', () => {
+    const declared = (continent: string) => ({
+      properties: {
+        country: {
+          type: 'string',
+          'x-search': { service: 'countries', displayTemplate: '{name}', params: { continent } },
+        },
+      },
+    })
+    const schema = {
+      type: 'object',
+      then: declared('africa'),
+      anyOf: [declared('asia')],
+      allOf: [declared('oceania')],
+      oneOf: [declared('europe')],
+    } as unknown as JsonSchema
+    const [field] = findSearchFields(schema, { country: 'FR' })
+    expect(field.params).toEqual({ continent: 'europe' })
+    expect(field.schemaPath).toBe('#/oneOf/0/properties/country/x-search')
+  })
+
+  it('tells a property named with a dot from a nested property of the same dot path', () => {
+    const schema = schemaOf({ 'a.b': country, a: { type: 'object', properties: { b: country } } })
+    const fields = findSearchFields(schema, { 'a.b': 'LK', a: { b: 'IN' } })
+    expect(fields.map((f) => [f.instancePath, f.values[0].value])).toEqual([
+      ['/a.b', 'LK'],
+      ['/a/b', 'IN'],
+    ])
   })
 
   it('finds fields declared in then, else and allOf at the same data path, once', () => {
