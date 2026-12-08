@@ -358,7 +358,7 @@ export const SelectControl = ({
               {/* shows the stored label even when its value is no longer one of the options */}
               {isObjectMode && currentLabel ? currentLabel : undefined}
             </Select.Trigger>
-            <Select.Content>
+            <Select.Content position="popper">
               {options.map((opt) => (
                 <Select.Item key={opt.value} value={opt.value}>
                   {opt.label}

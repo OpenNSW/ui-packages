@@ -287,6 +287,88 @@ describe('a list shown as cards', () => {
     await waitFor(() => expect(rows()).toHaveLength(2))
   })
 
+  it('drops a new item the trader closed without filling in, whichever way the dialog closes', async () => {
+    const rows = renderList(two, control(cards))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    await waitFor(() => expect(rows()).toHaveLength(3))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    await waitFor(() => expect(rows()).toHaveLength(2))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    await waitFor(() => expect(rows()).toHaveLength(3))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add' }))
+    await waitFor(() => expect(rows()).toHaveLength(2))
+  })
+
+  it('keeps a new item the trader filled in when the dialog is dismissed', async () => {
+    const rows = renderList(two, control(cards))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    await waitFor(() => expect(rows()).toHaveLength(3))
+    fireEvent.change(within(screen.getByRole('dialog')).getByLabelText('Bags'), { target: { value: '30' } })
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(rows()).toHaveLength(3)
+    expect(rows()[2].bags).toBe(30)
+  })
+
+  it('removes nothing on close when the data was replaced and the opened row cannot be confirmed', async () => {
+    const writes: Data[] = []
+    const form = (data: Data) => (
+      <Theme>
+        <JsonForms
+          schema={schema}
+          uischema={control(cards)}
+          data={data}
+          renderers={radixRenderers}
+          onChange={({ data }) => writes.push(data as Data)}
+        />
+      </Theme>
+    )
+    const { rerender } = render(form({ rows: [{}] }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    await waitFor(() => expect(writes.at(-1)?.rows).toHaveLength(2))
+
+    // The host replaces the list; position 1 now holds a different, equal-looking empty row.
+    rerender(form({ rows: [{ bags: 5 }, {}] }))
+    await waitFor(() => expect(writes.at(-1)?.rows[0]).toEqual({ bags: 5 }))
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    // Read the page, not `writes`: JSON Forms debounces onChange, so the last write can still be the one from before the close.
+    expect(screen.getAllByRole('button', { name: /^Open Item/ })).toHaveLength(2)
+  })
+
+  it('keeps a new scalar item edited back to its default when the dialog closes', async () => {
+    const tagsSchema: JsonSchema = {
+      type: 'object',
+      properties: { tags: { type: 'array', title: 'Tags', items: { type: 'string', default: 'draft' } } },
+    }
+    render(
+      <Theme>
+        <JsonForms
+          schema={tagsSchema}
+          uischema={{ type: 'Control', scope: '#/properties/tags', options: { display: 'cards' } }}
+          data={{ tags: ['a'] }}
+          renderers={radixRenderers}
+        />
+      </Theme>,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Item' }))
+    const input = await within(await screen.findByRole('dialog')).findByRole('textbox')
+    fireEvent.change(input, { target: { value: 'done' } })
+    fireEvent.change(input, { target: { value: 'draft' } })
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(screen.getAllByRole('button', { name: /^Open Item/ })).toHaveLength(2)
+  })
+
   it('opens an item read-only, with no way to remove it, in a read-only form', () => {
     renderList(two, control(cards), true)
 
