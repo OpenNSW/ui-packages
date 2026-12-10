@@ -93,6 +93,10 @@ query-param name → sibling property (`dependsOn: { "commodity": "commodity_com
 Fetching waits until every listed sibling has a value; changing any sibling that already
 had a value clears this field.
 
+`resolve` receives these `params` too. A service whose `resolve` applies them, as its
+`search` does, returns nothing for a value outside the parent's scope, which
+[`useSearchErrors`](search-value-check.md) then reports.
+
 ## Display template
 
 `displayTemplate` is required on every `x-search` field. `{id}` and `{name}` are
@@ -235,3 +239,6 @@ GET /endpoint?search=...&page=2
 through a `SearchService` (rather than a declarative fetch config in the schema);
 `mode` only changes how the control _calls_ that service, not the service contract
 itself.
+
+`search-value-check.md` describes `useSearchErrors`, which checks the values `x-search`
+fields hold against their services, for values that reach a field without a pick.

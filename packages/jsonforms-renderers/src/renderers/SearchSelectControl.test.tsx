@@ -6,7 +6,8 @@ import { JsonForms } from '@jsonforms/react'
 import { Theme } from '@radix-ui/themes'
 import type { JsonSchema, UISchemaElement } from '@jsonforms/core'
 import { radixRenderers } from './index'
-import { SearchServiceProvider, type SearchService } from '../contexts/SearchServiceContext'
+import { SearchServiceProvider } from '../contexts/SearchServiceContext'
+import type { SearchService } from '../contexts/searchServices'
 
 type Data = Record<string, unknown>
 

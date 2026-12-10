@@ -4,7 +4,13 @@ import { Theme, Flex, Box, Heading, Card, Text, Separator, TextArea, Badge } fro
 import '@radix-ui/themes/styles.css'
 import { JsonForms } from '@jsonforms/react'
 import { defaultErrorTranslator, type ErrorTranslator, type JsonSchema, type UISchemaElement } from '@jsonforms/core'
-import { radixRenderers, schemaErrorMessage, SearchServiceProvider } from '../src'
+import {
+  radixRenderers,
+  schemaErrorMessage,
+  SearchServiceProvider,
+  useSearchErrors,
+  type SearchValueError,
+} from '../src'
 import { ajv } from './ajv'
 import { fixtures, type Fixture } from './fixtures'
 import { searchServices } from './searchServices'
@@ -111,6 +117,20 @@ function Playground() {
     }
   }
 
+  // x-search values the search service doesn't know, shown on their fields as JsonForms
+  // additionalErrors. JsonForms re-reads its `data` prop whenever additionalErrors changes,
+  // so the seed catches up to the live data at that moment, or the form would lose edits.
+  const { errors: searchErrors, pending: searchPending } = useSearchErrors(schema, liveData)
+  const searchErrorsKey = JSON.stringify(searchErrors.map((e) => [e.instancePath, e.message]))
+  const [shownSearchErrors, setShownSearchErrors] = useState<{ key: string; errors: SearchValueError[] }>({
+    key: '[]',
+    errors: [],
+  })
+  if (shownSearchErrors.key !== searchErrorsKey) {
+    setShownSearchErrors({ key: searchErrorsKey, errors: searchErrors })
+    setData(liveData)
+  }
+
   // Remount JsonForms when switching fixtures so it doesn't hold onto stale internal state.
   const formKey = selectedId
 
@@ -167,9 +187,16 @@ function Playground() {
           {/* Rendered form + live data */}
           <Flex direction="column" gap="4" style={{ flex: '1 1 360px' }}>
             <Card>
-              <Text size="2" weight="bold" mb="2" as="div">
-                Rendered form
-              </Text>
+              <Flex justify="between" align="center" mb="2">
+                <Text size="2" weight="bold">
+                  Rendered form
+                </Text>
+                {searchPending && (
+                  <Text size="1" color="gray">
+                    Checking x-search values…
+                  </Text>
+                )}
+              </Flex>
               <JsonForms
                 key={formKey}
                 schema={schema}
@@ -178,6 +205,7 @@ function Playground() {
                 renderers={radixRenderers}
                 ajv={ajv}
                 i18n={i18n}
+                additionalErrors={shownSearchErrors.errors}
                 onChange={({ data }) => setLiveData(data as Record<string, unknown>)}
                 validationMode="ValidateAndShow"
               />
