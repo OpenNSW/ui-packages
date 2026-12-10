@@ -19,6 +19,8 @@ const canSubmit = ajvErrors.length === 0 && errors.length === 0 && !pending
 
 JSON Forms resets its data to the `data` prop whenever `additionalErrors` changes. Give it the data the form holds at that moment, or edits made since the last reset are lost.
 
+Pass `useSearchErrors` that same data object, and a new one only when the form changes, such as the object JSON Forms gives `onChange` kept in state. Don't build it afresh on each render, as `{ ...data }` or an inline object does: see [Lookups](#lookups).
+
 ## What it checks
 
 A field is checked by calling its service's `resolve(value, params)`, with the `params` SearchSelectControl builds: `x-search.params` and the current `dependsOn` values. A `dependsOn` field whose parent isn't set yet is checked without that parent.
@@ -38,7 +40,7 @@ The label must match exactly, case included: the control stores the option's nam
 
 A multi-select gets one error, at the array, if any of its items fails. Each row of an array gets its own error, at its own path.
 
-Fields are found through `properties` and array `items`, and through `oneOf`, `allOf`, `anyOf`, `then` and `else`, searched in that order as JSON Forms does, so a field declared in more than one is checked with the declaration its control renders. A `$ref` isn't followed.
+Fields are found through `properties` and array `items`, and through `oneOf`, `allOf`, `anyOf`, `then` and `else`, searched in that order as JSON Forms does, so a field declared in more than one is checked with the declaration its control renders. Where that first declaration has no `x-search`, the control is a plain field and the value isn't checked, even if `x-search` is declared at the same path later or in a combinator on the field itself. A `$ref` isn't followed.
 
 ## `resolve` and `dependsOn`
 
@@ -47,6 +49,8 @@ Fields are found through `properties` and array `items`, and through `oneOf`, `a
 ## Lookups
 
 Answers are kept per service, value and params, so a value is looked up once however often the form changes. A lookup that failed is tried again the next time `data` changes, and its error stays shown until the new answer arrives.
+
+A change is told by the `data` object, not its content. A new object with the same content counts as a change, so data built afresh on each render has a failed lookup retried on every render, for as long as the service fails.
 
 ## The error
 

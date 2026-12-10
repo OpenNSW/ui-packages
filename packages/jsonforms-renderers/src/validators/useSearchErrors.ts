@@ -95,6 +95,11 @@ function checkField(
  * Answers are kept per service, value and params, so a value is looked up once
  * however often the form changes. Call it inside the SearchServiceProvider the
  * form's controls use.
+ *
+ * Pass the data object the form holds, and a new one only when the form
+ * changes. A change is told by the object, not its content: data built afresh
+ * on each render, such as `{ ...data }`, counts as a change every render, so a
+ * failed lookup is retried on every render while the service fails.
  */
 export function useSearchErrors(
   schema: JsonSchema | undefined,
