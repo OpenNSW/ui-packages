@@ -6,7 +6,7 @@ import {
   resolveDependsOnValues,
   type SearchSelectValue,
   type XSearchOptions,
-} from './search'
+} from '../utils/search'
 
 /** An `x-search` field that holds a value, as `useSearchErrors` checks it. */
 export interface SearchField {

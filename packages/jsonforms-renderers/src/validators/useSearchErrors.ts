@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchServices, type SearchOption, type SearchServiceRegistry } from '../contexts/searchServices'
 import { searchText } from '../utils/messages'
 import { presentOption } from '../utils/search'
-import { findSearchFields, type SearchField } from '../utils/searchFields'
+import { findSearchFields, type SearchField } from './searchFields'
 
 /**
  * An `x-search` field whose value its search service doesn't know, shaped like

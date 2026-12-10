@@ -29,5 +29,5 @@ export {
   type SearchErrors,
   type SearchValueError,
   type UseSearchErrorsOptions,
-} from './hooks/useSearchErrors'
+} from './validators/useSearchErrors'
 export * from './renderers'
