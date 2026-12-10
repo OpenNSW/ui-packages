@@ -79,20 +79,38 @@ function fieldParams(xSearch: XSearchOptions, rootData: unknown, dataSegments: s
  * `oneOf`, `allOf`, `anyOf`, `then` and `else`, which describe the same data
  * as the node they sit on, searched in that order as JSON Forms does. A `$ref`
  * isn't followed.
+ *
+ * A field is the first schema JSON Forms resolves for its path: the first one
+ * declared there through `properties` or `items`. Where that one has no
+ * `x-search`, the control is not a search select, so an `x-search` declared
+ * at the same path later, or in a combinator on the field itself, is not
+ * checked.
  */
 export function findSearchFields(schema: JsonSchema, data: unknown): SearchField[] {
   const fields = new Map<string, SearchField>()
+  // The data paths a schema has been declared at, by instancePath: a property
+  // named "a.b" and a nested a → b share a dot path but not this.
+  const declared = new Set<string>()
 
-  const visit = (node: unknown, value: unknown, dataSegments: string[], schemaSegments: string[]) => {
+  // `declares` is true for a node reached through `properties` or `items`,
+  // false for one reached through a combinator, which only adds to the node
+  // declared at the same path.
+  const visit = (
+    node: unknown,
+    value: unknown,
+    dataSegments: string[],
+    schemaSegments: string[],
+    declares: boolean,
+  ) => {
     if (!isObject(node)) return
     const schemaNode = node as SchemaNode
+    const instancePath = dataSegments.map((s) => `/${pointerToken(s)}`).join('')
+    const resolved = declares && !declared.has(instancePath)
+    if (declares) declared.add(instancePath)
 
     const target = searchSelectTargetSchema(schemaNode) as SchemaNode | undefined
-    if (target && (target.type === 'string' || target.type === 'object')) {
+    if (resolved && target && (target.type === 'string' || target.type === 'object')) {
       const path = dataSegments.join('.')
-      // Keyed by instancePath: a property named "a.b" and a nested a → b share a dot path but not this.
-      const instancePath = dataSegments.map((s) => `/${pointerToken(s)}`).join('')
-      if (fields.has(instancePath)) return
       const objectMode = target.type === 'object'
       const values = fieldValues(schemaNode, value, objectMode)
       if (values.length === 0) return
@@ -114,24 +132,26 @@ export function findSearchFields(schema: JsonSchema, data: unknown): SearchField
 
     if (isObject(schemaNode.properties) && isObject(value)) {
       for (const [key, child] of Object.entries(schemaNode.properties)) {
-        visit(child, value[key], [...dataSegments, key], [...schemaSegments, 'properties', key])
+        visit(child, value[key], [...dataSegments, key], [...schemaSegments, 'properties', key], true)
       }
     }
     if (isObject(schemaNode.items) && Array.isArray(value)) {
       value.forEach((item, index) =>
-        visit(schemaNode.items, item, [...dataSegments, String(index)], [...schemaSegments, 'items']),
+        visit(schemaNode.items, item, [...dataSegments, String(index)], [...schemaSegments, 'items'], true),
       )
     }
     for (const keyword of SAME_DATA_KEYWORDS) {
       const sub = schemaNode[keyword]
       if (Array.isArray(sub)) {
-        sub.forEach((child, index) => visit(child, value, dataSegments, [...schemaSegments, keyword, String(index)]))
+        sub.forEach((child, index) =>
+          visit(child, value, dataSegments, [...schemaSegments, keyword, String(index)], false),
+        )
       } else {
-        visit(sub, value, dataSegments, [...schemaSegments, keyword])
+        visit(sub, value, dataSegments, [...schemaSegments, keyword], false)
       }
     }
   }
 
-  visit(schema, data, [], [])
+  visit(schema, data, [], [], true)
   return [...fields.values()]
 }

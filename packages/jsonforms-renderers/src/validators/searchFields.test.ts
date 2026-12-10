@@ -206,6 +206,32 @@ describe('findSearchFields', () => {
     ])
   })
 
+  it('skips x-search declared again at a path whose first declaration has none, as JSON Forms renders a text field', () => {
+    const schema = {
+      type: 'object',
+      properties: { port: { type: 'string' } },
+      then: { properties: { port: country } },
+    } as unknown as JsonSchema
+    expect(findSearchFields(schema, { port: 'XX' })).toEqual([])
+  })
+
+  it('skips x-search in a combinator on the field itself, as JSON Forms renders the field', () => {
+    const schema = schemaOf({ port: { type: 'string', oneOf: [country] } })
+    expect(findSearchFields(schema, { port: 'XX' })).toEqual([])
+  })
+
+  it('finds a field a later declaration adds below a path declared earlier without it', () => {
+    const schema = {
+      type: 'object',
+      properties: { shipment: { type: 'object', properties: { mode: { type: 'string' } } } },
+      then: { properties: { shipment: { type: 'object', properties: { origin: country } } } },
+    } as unknown as JsonSchema
+    const fields = findSearchFields(schema, { shipment: { mode: 'sea', origin: 'LK' } })
+    expect(fields.map((f) => [f.path, f.schemaPath])).toEqual([
+      ['shipment.origin', '#/then/properties/shipment/properties/origin/x-search'],
+    ])
+  })
+
   it('escapes property names in both paths the way AJV does', () => {
     const [field] = findSearchFields(schemaOf({ 'a/b~c d': country }), { 'a/b~c d': 'LK' })
     expect(field.instancePath).toBe('/a~1b~0c d')
