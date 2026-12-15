@@ -196,7 +196,7 @@ function Playground() {
                 renderers={radixRenderers}
                 ajv={ajv}
                 i18n={i18n}
-                additionalErrors={shownSearchErrors.errors}
+                additionalErrors={shownSearchErrors}
                 onChange={({ data }) => setLiveData(data as Record<string, unknown>)}
                 validationMode="ValidateAndShow"
               />
