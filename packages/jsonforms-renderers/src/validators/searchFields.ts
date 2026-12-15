@@ -84,13 +84,18 @@ function fieldParams(xSearch: XSearchOptions, rootData: unknown, dataSegments: s
  * declared there through `properties` or `items`. Where that one has no
  * `x-search`, the control is not a search select, so an `x-search` declared
  * at the same path later, or in a combinator on the field itself, is not
- * checked.
+ * checked. Nothing below a search field is a field of its own: a
+ * multi-select's items belong to its control, wherever they are declared again.
  */
 export function findSearchFields(schema: JsonSchema, data: unknown): SearchField[] {
   const fields = new Map<string, SearchField>()
   // The data paths a schema has been declared at, by instancePath: a property
   // named "a.b" and a nested a → b share a dot path but not this.
   const declared = new Set<string>()
+  // The paths a search field sits at, with or without a value. What's below
+  // one belongs to the field's control, as a multi-select's items do, so
+  // another declaration there doesn't make a field of its own.
+  const searchPaths = new Set<string>()
 
   // `declares` is true for a node reached through `properties` or `items`,
   // false for one reached through a combinator, which only adds to the node
@@ -105,11 +110,13 @@ export function findSearchFields(schema: JsonSchema, data: unknown): SearchField
     if (!isObject(node)) return
     const schemaNode = node as SchemaNode
     const instancePath = dataSegments.map((s) => `/${pointerToken(s)}`).join('')
+    if (searchPaths.has(instancePath)) return
     const resolved = declares && !declared.has(instancePath)
     if (declares) declared.add(instancePath)
 
     const target = searchSelectTargetSchema(schemaNode) as SchemaNode | undefined
     if (resolved && target && (target.type === 'string' || target.type === 'object')) {
+      searchPaths.add(instancePath)
       const path = dataSegments.join('.')
       const objectMode = target.type === 'object'
       const values = fieldValues(schemaNode, value, objectMode)

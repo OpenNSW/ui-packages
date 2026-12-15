@@ -232,6 +232,16 @@ describe('findSearchFields', () => {
     ])
   })
 
+  it('finds a multi-select declared again in then once, at the array, not at its items', () => {
+    const multi = { type: 'array', items: country }
+    const schema = {
+      type: 'object',
+      properties: { c: multi },
+      then: { properties: { c: multi } },
+    } as unknown as JsonSchema
+    expect(findSearchFields(schema, { c: ['LK'] }).map((f) => f.instancePath)).toEqual(['/c'])
+  })
+
   it('escapes property names in both paths the way AJV does', () => {
     const [field] = findSearchFields(schemaOf({ 'a/b~c d': country }), { 'a/b~c d': 'LK' })
     expect(field.instancePath).toBe('/a~1b~0c d')

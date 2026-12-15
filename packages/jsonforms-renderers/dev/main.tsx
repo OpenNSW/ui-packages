@@ -4,13 +4,7 @@ import { Theme, Flex, Box, Heading, Card, Text, Separator, TextArea, Badge } fro
 import '@radix-ui/themes/styles.css'
 import { JsonForms } from '@jsonforms/react'
 import { defaultErrorTranslator, type ErrorTranslator, type JsonSchema, type UISchemaElement } from '@jsonforms/core'
-import {
-  radixRenderers,
-  schemaErrorMessage,
-  SearchServiceProvider,
-  useSearchErrors,
-  type SearchValueError,
-} from '../src'
+import { radixRenderers, schemaErrorMessage, SearchServiceProvider, useSearchErrors } from '../src'
 import { ajv } from './ajv'
 import { fixtures, type Fixture } from './fixtures'
 import { searchServices } from './searchServices'
@@ -120,14 +114,11 @@ function Playground() {
   // x-search values the search service doesn't know, shown on their fields as JsonForms
   // additionalErrors. JsonForms re-reads its `data` prop whenever additionalErrors changes,
   // so the seed catches up to the live data at that moment, or the form would lose edits.
+  // The hook returns the same array until the errors change, so this runs only then.
   const { errors: searchErrors, pending: searchPending } = useSearchErrors(schema, liveData)
-  const searchErrorsKey = JSON.stringify(searchErrors.map((e) => [e.instancePath, e.message]))
-  const [shownSearchErrors, setShownSearchErrors] = useState<{ key: string; errors: SearchValueError[] }>({
-    key: '[]',
-    errors: [],
-  })
-  if (shownSearchErrors.key !== searchErrorsKey) {
-    setShownSearchErrors({ key: searchErrorsKey, errors: searchErrors })
+  const [shownSearchErrors, setShownSearchErrors] = useState(searchErrors)
+  if (shownSearchErrors !== searchErrors) {
+    setShownSearchErrors(searchErrors)
     setData(liveData)
   }
 

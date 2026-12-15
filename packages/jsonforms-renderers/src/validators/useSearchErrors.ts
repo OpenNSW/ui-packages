@@ -1,5 +1,5 @@
 import type { JsonSchema, Translator } from '@jsonforms/core'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchServices, type SearchOption, type SearchServiceRegistry } from '../contexts/searchServices'
 import { searchText } from '../utils/messages'
 import { presentOption } from '../utils/search'
@@ -32,6 +32,11 @@ export interface SearchErrors {
   errors: SearchValueError[]
   /** True while a value hasn't been checked yet. The form isn't known to be valid until it's false. */
   pending: boolean
+  /**
+   * Tries every failed lookup again, for a host to call from a Retry button or
+   * before submitting. A `lookupFailed` error stays shown until the new answer.
+   */
+  retry: () => void
 }
 
 export interface UseSearchErrorsOptions {
@@ -48,6 +53,20 @@ interface Answers {
 }
 
 const NO_RESULTS: ReadonlyMap<string, Lookup> = new Map()
+const NO_ERRORS: SearchValueError[] = []
+
+// Compared by content: a host may build its schema afresh on each render, and
+// the field's schema carries the x-error-message an app shows in place of `message`.
+const sameError = (a: SearchValueError, b: SearchValueError) =>
+  a.instancePath === b.instancePath &&
+  a.schemaPath === b.schemaPath &&
+  a.params.reason === b.params.reason &&
+  a.message === b.message &&
+  JSON.stringify(a.data) === JSON.stringify(b.data) &&
+  JSON.stringify(a.parentSchema) === JSON.stringify(b.parentSchema)
+
+const sameErrors = (a: SearchValueError[], b: SearchValueError[]) =>
+  a.length === b.length && a.every((error, i) => sameError(error, b[i]))
 
 const lookupKey = (field: SearchField, value: string) => JSON.stringify([field.service, value, field.params ?? null])
 
@@ -89,7 +108,8 @@ function checkField(
  * - Object mode, and the stored label isn't the option's name as
  *   `displayTemplate` presents it: `notFound`.
  * - `resolve` throws: `lookupFailed`. It's tried again the next time `data`
- *   changes.
+ *   changes, when the browser comes back online, or when the host calls
+ *   `retry`.
  * - The service isn't registered, or has no `resolve`: not checked.
  *
  * Answers are kept per service, value and params, so a value is looked up once
@@ -100,6 +120,10 @@ function checkField(
  * changes. A change is told by the object, not its content: data built afresh
  * on each render, such as `{ ...data }`, counts as a change every render, so a
  * failed lookup is retried on every render while the service fails.
+ *
+ * `errors` is the same array from one render to the next until the errors
+ * change, so JSON Forms, which reloads its `data` prop whenever
+ * `additionalErrors` changes, doesn't reload on every edit.
  */
 export function useSearchErrors(
   schema: JsonSchema | undefined,
@@ -117,6 +141,21 @@ export function useSearchErrors(
   // and not each time the host passes a new but identical schema.
   const triedFor = useRef(new Map<string, unknown>())
   const current = useRef(services)
+  // Counts calls to `retry`, so the effect below runs again after each.
+  const [retries, setRetries] = useState(0)
+
+  const retry = useCallback(() => {
+    // Forgetting what each value was tried for lets every failed lookup run again.
+    triedFor.current = new Map()
+    setRetries((n) => n + 1)
+  }, [])
+
+  // A lookup that failed while the network was down is tried again once it's back.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [retry])
 
   useEffect(() => {
     if (current.current !== services) {
@@ -157,9 +196,9 @@ export function useSearchErrors(
           })
       }
     }
-  }, [fields, services, results, data])
+  }, [fields, services, results, data, retries])
 
-  return useMemo(() => {
+  const checked = useMemo(() => {
     const errors: SearchValueError[] = []
     let pending = false
     for (const field of fields) {
@@ -181,4 +220,11 @@ export function useSearchErrors(
     }
     return { errors, pending }
   }, [fields, services, results, translate])
+
+  // The errors last returned, kept while new ones read the same.
+  const [shown, setShown] = useState<SearchValueError[]>(NO_ERRORS)
+  const unchanged = sameErrors(shown, checked.errors)
+  if (!unchanged) setShown(checked.errors)
+
+  return { errors: unchanged ? shown : checked.errors, pending: checked.pending, retry }
 }

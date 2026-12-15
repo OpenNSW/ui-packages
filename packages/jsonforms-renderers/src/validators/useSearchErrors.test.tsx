@@ -46,7 +46,7 @@ describe('useSearchErrors', () => {
   it('reports nothing for a value the service knows, and is pending until it answers', async () => {
     const services = { countries: countries() }
     const { result } = setup(services, schemaOf({ country: field('string') }), { country: 'LK' })
-    expect(result.current).toEqual({ errors: [], pending: true })
+    expect(result.current).toMatchObject({ errors: [], pending: true })
     await waitFor(() => expect(result.current.pending).toBe(false))
     expect(result.current.errors).toEqual([])
   })
@@ -204,6 +204,57 @@ describe('useSearchErrors', () => {
       await waitFor(() => expect(result.current.errors).toEqual([]))
       expect(service.resolve).toHaveBeenCalledTimes(2)
     })
+
+    it('tries again when the browser comes back online, without an edit', async () => {
+      const service = countries()
+      service.resolve.mockRejectedValueOnce(new Error('offline'))
+      const { result } = setup({ countries: service }, schemaOf({ country: field('string') }), { country: 'LK' })
+      await waitFor(() => expect(result.current.errors).toHaveLength(1))
+
+      act(() => {
+        window.dispatchEvent(new Event('online'))
+      })
+      await waitFor(() => expect(result.current.errors).toEqual([]))
+      expect(service.resolve).toHaveBeenCalledTimes(2)
+    })
+
+    it('tries again when the host calls retry, and only the lookups that failed', async () => {
+      const service = countries()
+      service.resolve.mockImplementation((value: string) =>
+        value === 'IN' ? Promise.reject(new Error('down')) : Promise.resolve(COUNTRIES.find((c) => c.id === value)),
+      )
+      const schema = schemaOf({ a: field('string'), b: field('string') })
+      const { result } = setup({ countries: service }, schema, { a: 'LK', b: 'IN' })
+      await waitFor(() => expect(result.current.errors.map((e) => e.instancePath)).toEqual(['/b']))
+      expect(service.resolve).toHaveBeenCalledTimes(2)
+
+      service.resolve.mockImplementation((value: string) => Promise.resolve(COUNTRIES.find((c) => c.id === value)))
+      const retry = result.current.retry
+      act(() => retry())
+      // The error stays shown until the new answer.
+      expect(result.current.errors).toHaveLength(1)
+      await waitFor(() => expect(result.current.errors).toEqual([]))
+      expect(service.resolve).toHaveBeenCalledTimes(3)
+      expect(service.resolve).toHaveBeenLastCalledWith('IN', undefined)
+      // The same function every render, so a host can pass it on without causing renders.
+      expect(result.current.retry).toBe(retry)
+    })
+  })
+
+  it('returns the same errors array until the errors change, so JSON Forms does not reload on each edit', async () => {
+    const schema = schemaOf({ country: field('string'), note: { type: 'string' } })
+    const { result, rerender } = setup({ countries: countries() }, schema, { country: 'LK' })
+    await waitFor(() => expect(result.current.pending).toBe(false))
+    const none = result.current.errors
+    rerender({ data: { country: 'LK', note: 'a' } })
+    expect(result.current.errors).toBe(none)
+
+    rerender({ data: { country: 'XX', note: 'a' } })
+    await waitFor(() => expect(result.current.errors).toHaveLength(1))
+    const one = result.current.errors
+    expect(one).not.toBe(none)
+    rerender({ data: { country: 'XX', note: 'ab' } })
+    expect(result.current.errors).toBe(one)
   })
 
   it('does not retry a failed lookup when only the schema object is new', async () => {
@@ -256,7 +307,7 @@ describe('useSearchErrors', () => {
       a: 'XX',
       b: 'XX',
     })
-    expect(result.current).toEqual({ errors: [], pending: false })
+    expect(result.current).toMatchObject({ errors: [], pending: false })
   })
 
   it('looks a value up once however often the data changes', async () => {
@@ -276,7 +327,7 @@ describe('useSearchErrors', () => {
     })
     await waitFor(() => expect(result.current.errors).toHaveLength(1))
     rerender({ data: { country: 'LK' } })
-    expect(result.current).toEqual({ errors: [], pending: true })
+    expect(result.current).toMatchObject({ errors: [], pending: true })
     await waitFor(() => expect(result.current.pending).toBe(false))
     expect(result.current.errors).toEqual([])
   })
@@ -295,12 +346,12 @@ describe('useSearchErrors', () => {
   })
 
   it('reports nothing without a schema or outside a SearchServiceProvider', () => {
-    expect(renderHook(() => useSearchErrors(undefined, { country: 'XX' })).result.current).toEqual({
+    expect(renderHook(() => useSearchErrors(undefined, { country: 'XX' })).result.current).toMatchObject({
       errors: [],
       pending: false,
     })
     const schema = schemaOf({ country: field('string') })
-    expect(renderHook(() => useSearchErrors(schema, { country: 'XX' })).result.current).toEqual({
+    expect(renderHook(() => useSearchErrors(schema, { country: 'XX' })).result.current).toMatchObject({
       errors: [],
       pending: false,
     })
