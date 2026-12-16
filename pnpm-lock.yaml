@@ -320,6 +320,22 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.0)(jiti@2.7.0)(jsdom@30.0.1)(lightningcss@1.32.0)
 
+  packages/theme:
+    dependencies:
+      '@radix-ui/themes':
+        specifier: ^3.0.0
+        version: 3.3.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+    devDependencies:
+      jsdom:
+        specifier: ^30.0.1
+        version: 30.0.1
+      typescript:
+        specifier: ~5.7.2
+        version: 5.7.3
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@22.20.0)(jiti@2.7.0)(jsdom@30.0.1)(lightningcss@1.32.0)
+
 packages:
 
   '@asamuzakjp/css-color@6.0.7':

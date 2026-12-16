@@ -1,0 +1,58 @@
+{
+  "name": "@opennsw/theme",
+  "version": "0.1.0",
+  "description": "Theming for OpenNSW portals: paints a deployment's colours into Radix Themes' CSS variables and switches the document between light and dark.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "radix-themes",
+    "theme",
+    "dark-mode",
+    "css-variables",
+    "opennsw"
+  ],
+  "homepage": "https://github.com/OpenNSW/ui-packages/tree/main/packages/theme#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenNSW/ui-packages.git",
+    "directory": "packages/theme"
+  },
+  "bugs": {
+    "url": "https://github.com/OpenNSW/ui-packages/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@radix-ui/themes": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@radix-ui/themes": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "jsdom": "^30.0.1",
+    "typescript": "~5.7.2",
+    "vitest": "^3.2.7"
+  }
+}
