@@ -46,6 +46,19 @@ function pageByName(options: SearchOption[], query: string | undefined, cursor: 
   return { options: page, nextCursor: nextOffset < matches.length ? nextOffset : undefined }
 }
 
+function countriesIn(params: Record<string, unknown> | undefined) {
+  const continent =
+    typeof params?.parent === 'string' && params.parent
+      ? params.parent
+      : typeof params?.continent === 'string'
+        ? params.continent
+        : undefined
+  const size = typeof params?.size === 'string' ? params.size : undefined
+  let scoped = continent ? COUNTRIES.filter((c) => c.continent === continent) : COUNTRIES
+  if (size) scoped = scoped.filter((c) => c.size === size)
+  return scoped
+}
+
 export const searchServices: SearchServiceRegistry = {
   countries: {
     // Live sibling filters arrive via x-search.dependsOn:
@@ -53,19 +66,11 @@ export const searchServices: SearchServiceRegistry = {
     // - map form → one params entry per key (e.g. continent + size)
     // Fixed x-search.params.continent still works the same way for the params fixture.
     async search({ query, cursor, params }) {
-      const continent =
-        typeof params?.parent === 'string' && params.parent
-          ? params.parent
-          : typeof params?.continent === 'string'
-            ? params.continent
-            : undefined
-      const size = typeof params?.size === 'string' ? params.size : undefined
-      let scoped = continent ? COUNTRIES.filter((c) => c.continent === continent) : COUNTRIES
-      if (size) scoped = scoped.filter((c) => c.size === size)
-      return pageByName(scoped, query, cursor)
+      return pageByName(countriesIn(params), query, cursor)
     },
-    async resolve(value) {
-      return COUNTRIES.find((c) => c.id === value)
+    // Same params as search, so a country outside the dependsOn scope isn't found.
+    async resolve(value, params) {
+      return countriesIn(params).find((c) => c.id === value)
     },
   },
   ports: {

@@ -582,6 +582,71 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    id: 'search-select-value-check',
+    name: 'Search Select (Value check)',
+    schema: {
+      type: 'object',
+      properties: {
+        country: {
+          type: 'string',
+          title: 'Country',
+          description:
+            'Holds "zz", as an XML import could write it. No country has that id, so useSearchErrors flags it.',
+          'x-search': { service: 'countries', mode: 'small-list', displayTemplate: '{name}' },
+        },
+        namedCountry: {
+          type: 'object',
+          title: 'Country (object shape)',
+          description:
+            'Holds { value: "lk", label: "Ceylon" }. The value exists, but the label is not the option\'s name, so it is flagged too.',
+          'x-search': { service: 'countries', mode: 'small-list', displayTemplate: '{name}' },
+          properties: { value: { type: 'string' }, label: { type: 'string' } },
+        },
+        continent: {
+          type: 'string',
+          title: 'Continent',
+          oneOf: [
+            { const: 'asia', title: 'Asia' },
+            { const: 'europe', title: 'Europe' },
+          ],
+        },
+        scopedCountry: {
+          type: 'string',
+          title: 'Country in that continent',
+          description:
+            'Holds "lk" while Continent is Europe. resolve gets the continent as params.parent and finds nothing, so it is flagged. Switch Continent to Asia and pick Sri Lanka again to clear it.',
+          'x-search': { service: 'countries', mode: 'small-list', dependsOn: 'continent', displayTemplate: '{name}' },
+        },
+        transitCountryIds: {
+          type: 'array',
+          title: 'Transit countries',
+          description: 'Holds ["lk", "zz"]. One unknown item flags the whole field.',
+          items: {
+            type: 'string',
+            'x-search': { service: 'countries', mode: 'small-list', displayTemplate: '{name}' },
+          },
+        },
+      },
+    } as unknown as JsonSchema,
+    uischema: {
+      type: 'VerticalLayout',
+      elements: [
+        { type: 'Control', scope: '#/properties/country' },
+        { type: 'Control', scope: '#/properties/namedCountry' },
+        { type: 'Control', scope: '#/properties/continent' },
+        { type: 'Control', scope: '#/properties/scopedCountry' },
+        { type: 'Control', scope: '#/properties/transitCountryIds' },
+      ],
+    } as UISchemaElement,
+    data: {
+      country: 'zz',
+      namedCountry: { value: 'lk', label: 'Ceylon' },
+      continent: 'europe',
+      scopedCountry: 'lk',
+      transitCountryIds: ['lk', 'zz'],
+    },
+  },
+  {
     id: 'search-select-templates',
     name: 'Search Select (Display template)',
     schema: {
