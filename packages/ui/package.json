@@ -1,6 +1,6 @@
 {
   "name": "@opennsw/ui",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "description": "Shared components and design tokens for OpenNSW portals, built on Radix Themes and Tailwind CSS.",
   "license": "Apache-2.0",
   "keywords": [
