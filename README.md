@@ -21,7 +21,7 @@ A pnpm monorepo of the shared UI packages that make up the **OpenNSW Framework**
 ├── pnpm-workspace.yaml        # workspace globs (packages/*)
 ├── .github/workflows/         # CI, PR checks and release automation
 ├── .claude/skills/            # Claude Code skills (release-package)
-└── CONTRIBUTING.md            # PR titles, labels and the release procedure
+└── CONTRIBUTING.md            # CLA, PR titles, labels and the release procedure
 ```
 
 Tooling is centralized at the root so every package shares one lint, format, and TypeScript setup.
@@ -68,7 +68,7 @@ pnpm --filter @opennsw/jsonforms-renderers run dev
 
 [`packages-ci.yml`](.github/workflows/packages-ci.yml) runs on pull requests that touch `packages/**` or the shared root config. It performs type-check → lint → format check → build, then a security stage (dependency review + `pnpm audit`). Lint and the security checks are currently non-blocking (`continue-on-error`); type-check, formatting, and build must pass.
 
-Every PR also gets a **Conventional Commit Title** check ([`pr-title.yml`](.github/workflows/pr-title.yml)) and a **Release notes label** check ([`pr-labels.yml`](.github/workflows/pr-labels.yml)), which labels the PR with its package and change type. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Every PR also gets a **Conventional Commit Title** check ([`pr-title.yml`](.github/workflows/pr-title.yml)) and a **Release notes label** check ([`pr-labels.yml`](.github/workflows/pr-labels.yml)), which labels the PR with its package and change type. The **license/cla** check from CLA Assistant blocks the merge until every commit author has signed the [Contributor License Agreement](CONTRIBUTING.md#contributor-license-agreement). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Releasing
 
