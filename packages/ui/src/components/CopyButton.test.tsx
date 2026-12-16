@@ -23,13 +23,13 @@ describe('CopyButton', () => {
     stubClipboard(writeText)
     render(
       <Theme>
-        <CopyButton value="TNSWU21F5FM6" label="Reference Number" />
+        <CopyButton value="REF8F3K2Q9M" label="Reference Number" />
       </Theme>,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Copy Reference Number' }))
 
-    expect(writeText).toHaveBeenCalledWith('TNSWU21F5FM6')
+    expect(writeText).toHaveBeenCalledWith('REF8F3K2Q9M')
   })
 
   it('says Copied for two seconds after copying', async () => {
@@ -37,7 +37,7 @@ describe('CopyButton', () => {
     stubClipboard(vi.fn().mockResolvedValue(undefined))
     render(
       <Theme>
-        <CopyButton value="TNSWU21F5FM6" label="Reference Number" />
+        <CopyButton value="REF8F3K2Q9M" label="Reference Number" />
       </Theme>,
     )
     const button = screen.getByRole('button', { name: 'Copy Reference Number' })
@@ -59,19 +59,19 @@ describe('CopyButton', () => {
     render(
       <Theme>
         <UiLabelsProvider labels={{ ...defaultUiLabels, copyNamed: (name) => `${name} පිටපත් කරන්න` }}>
-          <CopyButton value="TNSWU21F5FM6" label="TNSWU21F5FM6" />
+          <CopyButton value="REF8F3K2Q9M" label="REF8F3K2Q9M" />
         </UiLabelsProvider>
       </Theme>,
     )
 
-    expect(screen.getByRole('button', { name: 'TNSWU21F5FM6 පිටපත් කරන්න' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'REF8F3K2Q9M පිටපත් කරන්න' })).toBeTruthy()
   })
 
   it('is not shown when the clipboard is unavailable', () => {
     stubClipboard()
     render(
       <Theme>
-        <CopyButton value="TNSWU21F5FM6" label="Reference Number" />
+        <CopyButton value="REF8F3K2Q9M" label="Reference Number" />
       </Theme>,
     )
 
@@ -83,7 +83,7 @@ describe('CopyButton', () => {
     stubClipboard(vi.fn().mockRejectedValue(new Error('denied')))
     render(
       <Theme>
-        <CopyButton value="TNSWU21F5FM6" label="Reference Number" />
+        <CopyButton value="REF8F3K2Q9M" label="Reference Number" />
       </Theme>,
     )
     const button = screen.getByRole('button', { name: 'Copy Reference Number' })

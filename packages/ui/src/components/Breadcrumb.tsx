@@ -9,7 +9,7 @@ export interface BreadcrumbItem {
 }
 
 // Where the user is, and the way back to each level above it:
-// Consignments › <consignment> › <task>.
+// Projects › <project> › Settings.
 export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   const labels = useUiLabels()
   const link = 'text-foreground-muted hover:text-foreground hover:underline'

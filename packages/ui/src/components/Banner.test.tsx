@@ -17,9 +17,11 @@ describe('Banner', () => {
   })
 
   it('does not interrupt for the other variants', () => {
-    render(<Banner variant="warning">This task is on hold.</Banner>)
+    render(<Banner variant="warning">Your session expires in 5 minutes.</Banner>)
 
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.getByText('This task is on hold.').closest('div[class*="bg-warning-subtle"]')).toBeTruthy()
+    expect(
+      screen.getByText('Your session expires in 5 minutes.').closest('div[class*="bg-warning-subtle"]'),
+    ).toBeTruthy()
   })
 })

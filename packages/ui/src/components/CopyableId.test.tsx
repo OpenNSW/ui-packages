@@ -13,20 +13,20 @@ describe('CopyableId', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     render(
       <Theme>
-        <CopyableId label="Task ID" id="21f9ad17-ff66-5296-b125-385b9ca93f77" />
+        <CopyableId label="Request ID" id="21f9ad17-ff66-5296-b125-385b9ca93f77" />
       </Theme>,
     )
 
-    expect(screen.getByText('Task ID')).toBeTruthy()
+    expect(screen.getByText('Request ID')).toBeTruthy()
     expect(screen.getByText('21f9ad17-ff66-5296-b125-385b9ca93f77')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Copy Task ID' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy Request ID' }))
     expect(writeText).toHaveBeenCalledWith('21f9ad17-ff66-5296-b125-385b9ca93f77')
   })
 
   it('shows the ID with no button when the clipboard is unavailable', () => {
     render(
       <Theme>
-        <CopyableId label="Task ID" id="21f9ad17-ff66-5296-b125-385b9ca93f77" />
+        <CopyableId label="Request ID" id="21f9ad17-ff66-5296-b125-385b9ca93f77" />
       </Theme>,
     )
 
@@ -37,11 +37,11 @@ describe('CopyableId', () => {
   it('lets a long ID break across lines', () => {
     render(
       <Theme>
-        <CopyableId label="Task ID" id="21f9ad17-ff66-5296-b125-385b9ca93f77" />
+        <CopyableId label="Request ID" id="21f9ad17-ff66-5296-b125-385b9ca93f77" />
       </Theme>,
     )
 
     expect(screen.getByText('21f9ad17-ff66-5296-b125-385b9ca93f77').className).toContain('break-all')
-    expect(screen.getByText('Task ID').className).toContain('shrink-0')
+    expect(screen.getByText('Request ID').className).toContain('shrink-0')
   })
 })

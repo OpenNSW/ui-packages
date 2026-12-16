@@ -20,15 +20,15 @@ function Harness({
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        title="Start the export flow?"
-        description="A started flow cannot be withdrawn."
-        confirmLabel="Start"
+        title="Archive this project?"
+        description="An archived project cannot be edited."
+        confirmLabel="Archive"
         cancelLabel="Cancel"
         onConfirm={onConfirm}
         busy={busy}
         confirmDisabled={confirmDisabled}
       >
-        <p>Export to Rotterdam</p>
+        <p>Project Apollo</p>
       </ConfirmDialog>
     </Theme>
   )
@@ -40,11 +40,11 @@ describe('ConfirmDialog', () => {
     const onConfirm = vi.fn()
     render(<Harness onConfirm={onConfirm} />)
 
-    const dialog = screen.getByRole('alertdialog', { name: 'Start the export flow?' })
-    expect(dialog.textContent).toContain('A started flow cannot be withdrawn.')
-    expect(dialog.textContent).toContain('Export to Rotterdam')
+    const dialog = screen.getByRole('alertdialog', { name: 'Archive this project?' })
+    expect(dialog.textContent).toContain('An archived project cannot be edited.')
+    expect(dialog.textContent).toContain('Project Apollo')
 
-    await user.click(screen.getByRole('button', { name: 'Start' }))
+    await user.click(screen.getByRole('button', { name: 'Archive' }))
     expect(onConfirm).toHaveBeenCalledOnce()
   })
 
@@ -78,7 +78,7 @@ describe('ConfirmDialog', () => {
     const onConfirm = vi.fn()
     render(<Harness confirmDisabled onConfirm={onConfirm} />)
 
-    const confirm = screen.getByRole<HTMLButtonElement>('button', { name: 'Start' })
+    const confirm = screen.getByRole<HTMLButtonElement>('button', { name: 'Archive' })
     expect(confirm.disabled).toBe(true)
     await user.click(confirm)
     expect(onConfirm).not.toHaveBeenCalled()

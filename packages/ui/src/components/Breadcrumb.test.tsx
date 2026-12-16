@@ -7,12 +7,12 @@ describe('Breadcrumb', () => {
   it('links each level above the current page and marks the last as current', () => {
     render(
       <MemoryRouter>
-        <Breadcrumb items={[{ label: 'Consignments', to: '/consignments' }, { label: 'CN-001' }]} />
+        <Breadcrumb items={[{ label: 'Projects', to: '/projects' }, { label: 'Apollo' }]} />
       </MemoryRouter>,
     )
 
-    expect(screen.getByRole('link', { name: 'Consignments' }).getAttribute('href')).toBe('/consignments')
-    expect(screen.queryByRole('link', { name: 'CN-001' })).toBeNull()
-    expect(screen.getByText('CN-001').getAttribute('aria-current')).toBe('page')
+    expect(screen.getByRole('link', { name: 'Projects' }).getAttribute('href')).toBe('/projects')
+    expect(screen.queryByRole('link', { name: 'Apollo' })).toBeNull()
+    expect(screen.getByText('Apollo').getAttribute('aria-current')).toBe('page')
   })
 })

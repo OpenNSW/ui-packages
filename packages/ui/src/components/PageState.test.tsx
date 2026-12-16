@@ -5,23 +5,23 @@ import { PageState } from './PageState.tsx'
 
 describe('PageState', () => {
   it('announces a loading state', () => {
-    render(<PageState variant="loading" title="Loading consignment…" />)
+    render(<PageState variant="loading" title="Loading project…" />)
 
-    expect(screen.getByRole('status').textContent).toContain('Loading consignment…')
+    expect(screen.getByRole('status').textContent).toContain('Loading project…')
   })
 
   it('shows an empty state with its description and actions', () => {
     render(
       <PageState
         variant="empty"
-        title="No workflow yet"
-        description="Steps appear as they start."
+        title="No activity yet"
+        description="Activity appears here as it happens."
         actions={<button>Back</button>}
       />,
     )
 
-    expect(screen.getByText('No workflow yet')).toBeTruthy()
-    expect(screen.getByText('Steps appear as they start.')).toBeTruthy()
+    expect(screen.getByText('No activity yet')).toBeTruthy()
+    expect(screen.getByText('Activity appears here as it happens.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy()
     expect(screen.queryByRole('status')).toBeNull()
   })

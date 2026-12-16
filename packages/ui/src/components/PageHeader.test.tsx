@@ -4,9 +4,9 @@ import { PageHeader } from './PageHeader.tsx'
 
 describe('PageHeader', () => {
   it('shows the count beside the title once there is an item', () => {
-    render(<PageHeader title="Consignments" count={12} actions={<button>Create</button>} />)
+    render(<PageHeader title="Projects" count={12} actions={<button>Create</button>} />)
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Consignments' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Projects' })).toBeTruthy()
     expect(screen.getByText('12')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Create' })).toBeTruthy()
   })

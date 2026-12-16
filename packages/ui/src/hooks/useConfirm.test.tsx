@@ -17,36 +17,36 @@ describe('useConfirm', () => {
   it('opens about the subject it is asked about', () => {
     const { result } = renderHook(() => useConfirm<string>())
 
-    act(() => result.current.ask('export flow'))
+    act(() => result.current.ask('project-42'))
 
     expect(result.current.open).toBe(true)
     expect(result.current.dialogProps.open).toBe(true)
-    expect(result.current.subject).toBe('export flow')
+    expect(result.current.subject).toBe('project-42')
   })
 
   it('keeps the subject after it closes', () => {
     const { result } = renderHook(() => useConfirm<string>())
-    act(() => result.current.ask('export flow'))
+    act(() => result.current.ask('project-42'))
 
     act(() => result.current.close())
 
     expect(result.current.open).toBe(false)
-    expect(result.current.subject).toBe('export flow')
+    expect(result.current.subject).toBe('project-42')
   })
 
   it('follows the dialog closing itself', () => {
     const { result } = renderHook(() => useConfirm<string>())
-    act(() => result.current.ask('export flow'))
+    act(() => result.current.ask('project-42'))
 
     act(() => result.current.dialogProps.onOpenChange(false))
 
     expect(result.current.open).toBe(false)
-    expect(result.current.subject).toBe('export flow')
+    expect(result.current.subject).toBe('project-42')
   })
 
   it('asks about the latest subject', () => {
     const { result } = renderHook(() => useConfirm<string>())
-    act(() => result.current.ask('export flow'))
+    act(() => result.current.ask('project-42'))
     act(() => result.current.close())
 
     act(() => result.current.ask('sundry payment'))

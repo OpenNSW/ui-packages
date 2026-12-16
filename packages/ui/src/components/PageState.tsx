@@ -6,7 +6,7 @@ import { cx } from '../cx.ts'
 type PageStateProps =
   // Nothing to show yet; the title says what is loading.
   | { variant: 'loading'; title: string; className?: string }
-  // Nothing to show, and nothing went wrong: no rows, no workflow yet.
+  // Nothing to show, and nothing went wrong: no rows, no results yet.
   | { variant: 'empty'; title: string; description?: string; actions?: ReactNode; className?: string }
   // A load that failed. onRetry adds a Try Again button after any actions.
   | {

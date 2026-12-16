@@ -40,7 +40,7 @@ applyTheme({ accent: 'teal' })
 
 export const Root = () => (
   <Theme {...THEME_ROOT_PROPS} radius="large">
-    <PageHeader title="Consignments" />
+    <PageHeader title="Projects" />
     <Surface className="p-6">…</Surface>
   </Theme>
 )

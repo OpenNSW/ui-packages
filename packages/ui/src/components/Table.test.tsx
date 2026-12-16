@@ -13,9 +13,9 @@ function List() {
         <Table.HeaderCell>State</Table.HeaderCell>
       </Table.Header>
       <Table.Body>
-        <LinkRow to="/consignments/CN-1">
+        <LinkRow to="/projects/PRJ-1">
           <Table.Cell>
-            <RowLink to="/consignments/CN-1">CN-1</RowLink>
+            <RowLink to="/projects/PRJ-1">PRJ-1</RowLink>
           </Table.Cell>
           <Table.Cell>In progress</Table.Cell>
         </LinkRow>
@@ -28,8 +28,8 @@ function renderAt(path: string) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/consignments" element={<List />} />
-        <Route path="/consignments/:id" element={<p>Opened</p>} />
+        <Route path="/projects" element={<List />} />
+        <Route path="/projects/:id" element={<p>Opened</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -37,14 +37,14 @@ function renderAt(path: string) {
 
 describe('Table', () => {
   it('is a table with its column headers', () => {
-    renderAt('/consignments')
+    renderAt('/projects')
 
     expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['ID', 'State'])
     expect(screen.getByRole('cell', { name: 'In progress' })).toBeTruthy()
   })
 
   it("opens a LinkRow's page from a click anywhere on the row", () => {
-    renderAt('/consignments')
+    renderAt('/projects')
 
     fireEvent.click(screen.getByRole('cell', { name: 'In progress' }))
     expect(screen.getByText('Opened')).toBeTruthy()
@@ -52,10 +52,10 @@ describe('Table', () => {
 
   it("opens a LinkRow's page from the keyboard: Tab to its RowLink, then Enter", async () => {
     const user = userEvent.setup()
-    renderAt('/consignments')
+    renderAt('/projects')
 
     await user.tab()
-    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'CN-1' }))
+    expect(document.activeElement).toBe(screen.getByRole('link', { name: 'PRJ-1' }))
     await user.keyboard('{Enter}')
     expect(screen.getByText('Opened')).toBeTruthy()
   })

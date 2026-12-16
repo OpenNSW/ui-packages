@@ -3,7 +3,7 @@ import { Theme } from '@radix-ui/themes'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CodeBlock } from './CodeBlock.tsx'
 
-const json = JSON.stringify({ fcau: { reference_number: '034/25236' } }, null, 2)
+const json = JSON.stringify({ order: { id: 'A-1024', status: 'paid' } }, null, 2)
 
 describe('CodeBlock', () => {
   afterEach(() => {
@@ -15,12 +15,12 @@ describe('CodeBlock', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     render(
       <Theme>
-        <CodeBlock label="Workflow variables">{json}</CodeBlock>
+        <CodeBlock label="Response body">{json}</CodeBlock>
       </Theme>,
     )
 
-    expect(screen.getByText(/"reference_number": "034\/25236"/).tagName).toBe('PRE')
-    fireEvent.click(screen.getByRole('button', { name: 'Copy Workflow variables' }))
+    expect(screen.getByText(/"id": "A-1024"/).tagName).toBe('PRE')
+    fireEvent.click(screen.getByRole('button', { name: 'Copy Response body' }))
     expect(writeText).toHaveBeenCalledWith(json)
   })
 
