@@ -26,4 +26,14 @@ export default defineConfig([
       },
     },
   },
+  {
+    // A library has no Vite HMR boundaries of its own: labels.tsx exports
+    // a provider beside its hook and defaults, which react-refresh would
+    // split.
+    files: ['packages/ui/**/*.{ts,tsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'arrow-body-style': ['error', 'as-needed'],
+    },
+  },
 ])
