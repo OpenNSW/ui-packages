@@ -8,6 +8,7 @@ A pnpm monorepo of the shared UI packages that make up the **OpenNSW Framework**
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | [`@opennsw/jsonforms-renderers`](packages/jsonforms-renderers) | [JSON Forms](https://jsonforms.io/) controls and layout renderers for React, styled to match the OpenNSW portal applications. |
 | [`@opennsw/auth`](packages/auth)                               | Shared OIDC setup for the portals: `UserManager` defaults, IdP config parsing, role mapping and bearer headers.               |
+| [`@opennsw/theme`](packages/theme)                             | Paints a deployment's colours into Radix Themes' CSS variables and switches the document between light and dark.              |
 
 ## Repository layout
 
@@ -15,7 +16,8 @@ A pnpm monorepo of the shared UI packages that make up the **OpenNSW Framework**
 .
 ├── packages/                 # publishable @opennsw/* packages (one dir each)
 │   ├── auth/
-│   └── jsonforms-renderers/
+│   ├── jsonforms-renderers/
+│   └── theme/
 ├── eslint.config.js          # shared, repo-wide ESLint flat config
 ├── .prettierrc               # shared Prettier config
 ├── pnpm-workspace.yaml        # workspace globs (packages/*)
